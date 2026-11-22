@@ -1,0 +1,12 @@
+spring:
+  config:
+    import: optional:file:./application-local.yml
+
+sky:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    host: localhost
+    port: 3306
+    database: sky_take_out
+    username: root
+    password: ${SKY_DATASOURCE_PASSWORD}
