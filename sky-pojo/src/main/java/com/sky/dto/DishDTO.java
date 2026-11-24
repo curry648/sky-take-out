@@ -4,7 +4,6 @@ import com.sky.entity.DishFlavor;
 import lombok.Data;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -23,7 +22,7 @@ public class DishDTO implements Serializable {
     private String description;
     //0 停售 1 起售
     private Integer status;
-    //口味
-    private List<DishFlavor> flavors = new ArrayList<>();
+    //修改时省略口味表示保留原配置，空列表表示清空
+    private List<DishFlavor> flavors;
 
 }

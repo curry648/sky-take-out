@@ -16,6 +16,7 @@ import com.sky.vo.DishVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -67,8 +68,27 @@ public class DishServiceImpl implements DishService {
     }
 
     @Override
+    @Transactional
     public void updateWithFlavor(DishDTO dishDTO) {
-        throw new BaseException("修改菜品待实现");
+        Long dishId = dishDTO.getId();
+        if (dishId == null) {
+            throw new BaseException("菜品 ID 不能为空");
+        }
+
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO, dish);
+        if (dishMapper.update(dish) == 0 && dishMapper.getById(dishId) == null) {
+            throw new BaseException(MessageConstant.DISH_NOT_FOUND);
+        }
+
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        if (flavors != null) {
+            dishFlavorMapper.deleteByDishId(dishId);
+            if (!flavors.isEmpty()) {
+                flavors.forEach(flavor -> flavor.setDishId(dishId));
+                dishFlavorMapper.insertBatch(flavors);
+            }
+        }
     }
 
     @Override

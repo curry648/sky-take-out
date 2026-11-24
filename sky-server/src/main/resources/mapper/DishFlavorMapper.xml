@@ -15,4 +15,8 @@
         where dish_id = #{dishId}
         order by id
     </select>
+    <delete id="deleteByDishId">
+        delete from dish_flavor
+        where dish_id = #{dishId}
+    </delete>
 </mapper>
