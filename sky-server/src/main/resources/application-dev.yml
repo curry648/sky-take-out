@@ -10,3 +10,10 @@ sky:
     database: sky_take_out
     username: root
     password: ${SKY_DATASOURCE_PASSWORD}
+
+  alioss:
+    endpoint: oss-cn-hangzhou.aliyuncs.com
+    bucket-name: yeyuanhang
+    # 本机密钥由 application-local.yml 覆盖，也可通过环境变量提供。
+    access-key-id: ${OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
