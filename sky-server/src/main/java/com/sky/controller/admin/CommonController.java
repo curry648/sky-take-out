@@ -1,5 +1,7 @@
 package com.sky.controller.admin;
 
+import com.aliyun.oss.ClientException;
+import com.aliyun.oss.OSSException;
 import com.sky.constant.MessageConstant;
 import com.sky.result.Result;
 import com.sky.utils.AliOssUtil;
@@ -47,8 +49,12 @@ public class CommonController {
             //文件的请求路径
             String filePath = aliOssUtil.upload(file.getBytes(), objectName);
             return Result.success(filePath);
+        } catch (OSSException e) {
+            log.error("OSS 拒绝上传，错误码 {}，请求 ID {}", e.getErrorCode(), e.getRequestId());
+        } catch (ClientException e) {
+            log.error("OSS 客户端上传失败，错误码 {}", e.getErrorCode());
         } catch (IOException e) {
-            log.error("文件上传失败：{}", e);
+            log.error("读取上传文件失败", e);
         }
 
         return Result.error(MessageConstant.UPLOAD_FAILED);

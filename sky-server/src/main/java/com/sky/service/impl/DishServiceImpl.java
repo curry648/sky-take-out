@@ -1,5 +1,8 @@
 package com.sky.service.impl;
 
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
+import com.sky.constant.MessageConstant;
 import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
@@ -41,7 +44,11 @@ public class DishServiceImpl implements DishService {
 
     @Override
     public PageResult pageQuery(DishPageQueryDTO dishPageQueryDTO) {
-        throw new BaseException("菜品分页查询待实现");
+        PageHelper.startPage(dishPageQueryDTO.getPage(),dishPageQueryDTO.getPageSize());
+        Page<DishVO> dishVOS = dishMapper.pageQuery(dishPageQueryDTO);
+        long total = dishVOS.getTotal();
+        List<DishVO> result = dishVOS.getResult();
+        return new PageResult(total,result);
     }
 
     @Override
@@ -51,7 +58,12 @@ public class DishServiceImpl implements DishService {
 
     @Override
     public DishVO getByIdWithFlavor(Long id) {
-        throw new BaseException("菜品详情查询待实现");
+        DishVO dishVO = dishMapper.getById(id);
+        if (dishVO == null) {
+            throw new BaseException(MessageConstant.DISH_NOT_FOUND);
+        }
+        dishVO.setFlavors(dishFlavorMapper.getByDishId(id));
+        return dishVO;
     }
 
     @Override
