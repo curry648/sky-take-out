@@ -7,6 +7,7 @@ import com.sky.entity.Dish;
 import com.sky.enumeration.OperationType;
 import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -23,7 +24,9 @@ public interface DishMapper {
 
     DishVO getById(Long id);
 
-    void deleteById(Long id);
+    List<Integer> getStatusesForUpdate(@Param("ids") List<Long> ids);
+
+    void deleteByIds(@Param("ids") List<Long> ids);
 
     @AutoFill(OperationType.UPDATE)
     int update(Dish dish);
