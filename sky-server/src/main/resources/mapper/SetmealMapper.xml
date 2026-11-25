@@ -18,4 +18,20 @@
         where status != #{setmeal.status}
           and id in (select setmeal_id from setmeal_dish where dish_id = #{dishId})
     </update>
+    <select id="pageQuery" resultType="com.sky.vo.SetmealVO">
+        select s.*,c.name as categoryName from setmeal s left join category c
+        on s.category_id=c.id
+        <where>
+            <if test="name != null and name != ''">
+                and name like concat('%', #{name}, '%')
+            </if>
+            <if test="categoryId != null">
+                and category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by create_time desc, id desc
+    </select>
 </mapper>
