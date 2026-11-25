@@ -139,6 +139,9 @@ public class DishServiceImpl implements DishService {
 
     @Override
     public List<Dish> listByCategoryId(Long categoryId) {
-        throw new BaseException("按分类查询菜品待实现");
+        Dish dish=new Dish();
+        dish.setCategoryId(categoryId);
+        List<Dish> dishes = dishMapper.list(dish);
+        return dishes;
     }
 }

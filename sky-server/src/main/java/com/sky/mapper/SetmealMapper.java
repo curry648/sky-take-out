@@ -14,4 +14,7 @@ public interface SetmealMapper {
 
     @AutoFill(OperationType.UPDATE)
     void stopByDishId(@Param("setmeal") Setmeal setmeal, @Param("dishId") Long dishId);
+
+    @AutoFill(OperationType.INSERT)
+    void save(Setmeal setmeal);
 }
