@@ -9,10 +9,13 @@ import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
 import com.sky.exception.DeletionNotAllowedException;
+import com.sky.exception.SetmealEnableFailedException;
+import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
 import com.sky.service.SetmealService;
+import com.sky.vo.DishVO;
 import com.sky.vo.SetmealVO;
 import org.apache.tomcat.util.bcel.Const;
 import org.springframework.beans.BeanUtils;
@@ -28,6 +31,8 @@ public class SetmealServiceImpl implements SetmealService {
     private SetmealMapper setmealMapper;
     @Autowired
     private SetmealDishMapper setmealDishMapper;
+    @Autowired
+    private DishMapper dishMapper;
 
     @Override
     @Transactional
@@ -66,6 +71,52 @@ public class SetmealServiceImpl implements SetmealService {
             setmealDishMapper.deleteBySetmealId(setmealid);
             setmealMapper.deleteById(setmealid);
         });
+
+    }
+
+    @Override
+    public SetmealVO getByIdWithDish(Long id) {
+        Setmeal setmeal = setmealMapper.getById(id);
+        List<SetmealDish> setmealDishes=setmealDishMapper.getSetmealIdsBySetmealId(id);
+        SetmealVO setmealVO=new SetmealVO();
+        BeanUtils.copyProperties(setmeal,setmealVO);
+        setmealVO.setSetmealDishes(setmealDishes);
+        return setmealVO;
+    }
+
+    @Override
+    @Transactional
+    public void update(SetmealDTO setmealDTO) {
+        Setmeal setmeal = new Setmeal();
+        BeanUtils.copyProperties(setmealDTO, setmeal);
+        //1、修改套餐表，执行update
+        setmealMapper.update(setmeal);
+        Long id = setmealDTO.getId();
+        setmealDishMapper.deleteBySetmealId(id);
+        List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
+        setmealDishes.forEach(setmealDish -> {
+            setmealDish.setSetmealId(id);
+        });
+        setmealDishMapper.insertBatch(setmealDishes);
+
+    }
+
+    @Override
+    public void startOrStop(Integer status, Long id) {
+        List<SetmealDish> setmealIdsBySetmealIds = setmealDishMapper.getSetmealIdsBySetmealId(id);
+        if(status==StatusConstant.ENABLE) {
+            setmealIdsBySetmealIds.forEach(setmealIdsBySetmealId -> {
+                DishVO dishVO = dishMapper.getById(setmealIdsBySetmealId.getDishId());
+                if (dishVO.getStatus() == StatusConstant.DISABLE) {
+                    throw new SetmealEnableFailedException(MessageConstant.SETMEAL_ENABLE_FAILED);
+                }
+            });
+        }
+        Setmeal setmeal=new Setmeal();
+        setmeal.setStatus(status);
+        setmeal.setId(id);
+        setmealMapper.update(setmeal);
+
 
     }
 }

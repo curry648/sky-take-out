@@ -30,4 +30,8 @@ public interface SetmealMapper {
 
     @Delete("delete from setmeal where id=#{setmealid}")
     void deleteById(Long setmealid);
+
+
+    @AutoFill(OperationType.UPDATE)
+    void update(Setmeal setmeal);
 }
