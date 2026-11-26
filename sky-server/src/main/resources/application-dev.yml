@@ -1,6 +1,8 @@
 spring:
   config:
-    import: optional:file:./application-local.yml
+    import:
+      - optional:file:../application-local.yml
+      - optional:file:./application-local.yml
 
 sky:
   datasource:
@@ -23,3 +25,6 @@ sky:
     port: 6379
     password:
     database: 1
+  wechat:
+    appid: wxb8e7332d0ea92c76
+    secret: 8ba634c2eef9cf9d86e7b26cd3efdd21
