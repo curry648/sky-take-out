@@ -17,3 +17,9 @@ sky:
     # 本机密钥由 application-local.yml 覆盖，也可通过环境变量提供。
     access-key-id: ${OSS_ACCESS_KEY_ID:}
     access-key-secret: ${OSS_ACCESS_KEY_SECRET:}
+
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 1
