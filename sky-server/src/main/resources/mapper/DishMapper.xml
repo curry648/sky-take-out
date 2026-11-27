@@ -41,7 +41,11 @@
         order by id for update
     </select>
     <select id="list" resultType="com.sky.entity.Dish">
-        select *from dish where category_id=#{categoryId}
+        select * from dish
+        where category_id = #{categoryId}
+        <if test="status != null">
+            and status = #{status}
+        </if>
     </select>
     <delete id="deleteByIds">
         delete from dish where id in <include refid="idList"/>
