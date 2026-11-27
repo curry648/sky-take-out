@@ -144,4 +144,20 @@ public class DishServiceImpl implements DishService {
         List<Dish> dishes = dishMapper.list(dish);
         return dishes;
     }
+
+    @Override
+    public List<DishVO> listWithFlavor(Dish dish) {
+        List<Dish> dishes = dishMapper.list(dish);
+        List<DishVO> volist=new ArrayList<>();
+        for (Dish dish1 : dishes) {
+            DishVO dishVO = new DishVO();
+            List<DishFlavor> byDishId = dishFlavorMapper.getByDishId(dish1.getId());
+            BeanUtils.copyProperties(dish1,dishVO);
+            dishVO.setFlavors(byDishId);
+            volist.add(dishVO);
+        }
+
+
+        return volist;
+    }
 }

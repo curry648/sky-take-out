@@ -8,6 +8,7 @@ import com.sky.enumeration.OperationType;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -35,4 +36,7 @@ public interface CategoryMapper {
     /** 根据类型查询分类 */
     @Select("select * from  category where type=#{type}")
     List<Category> list(Integer type);
+
+    /** 查询已启用的分类，可按类型筛选 */
+    List<Category> listEnabled(@Param("type") Integer type);
 }

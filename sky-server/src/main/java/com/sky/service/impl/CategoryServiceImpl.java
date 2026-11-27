@@ -88,4 +88,9 @@ public class CategoryServiceImpl implements CategoryService {
         List<Category> list = categoryMapper.list(type);
         return list;
     }
+
+    @Override
+    public List<Category> listEnabled(Integer type) {
+        return categoryMapper.listEnabled(type);
+    }
 }

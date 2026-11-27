@@ -26,4 +26,7 @@ public interface CategoryService {
 
     /** 根据类型查询分类 */
     List<Category> list(Integer type);
+
+    /** 查询已启用的分类，可按类型筛选 */
+    List<Category> listEnabled(Integer type);
 }
