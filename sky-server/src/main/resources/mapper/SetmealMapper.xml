@@ -49,4 +49,11 @@
         </where>
         order by create_time desc, id desc
     </select>
+    <select id="list" resultType="com.sky.entity.Setmeal">
+        select *from setmeal
+        where category_id=#{categoryId}
+        <if test="status != null">
+            and status = #{status}
+        </if>
+    </select>
 </mapper>
