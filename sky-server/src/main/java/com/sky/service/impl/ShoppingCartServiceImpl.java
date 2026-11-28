@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -78,5 +79,15 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         item.setNumber(1);
         item.setCreateTime(LocalDateTime.now());
         shoppingCartMapper.insert(item);
+    }
+
+    @Override
+    public List<ShoppingCart> list() {
+        Long userId = BaseContext.getCurrentId();
+        if (userId == null) {
+            throw new ShoppingCartBusinessException(MessageConstant.USER_NOT_LOGIN);
+        }
+
+        return shoppingCartMapper.listByUserId(userId);
     }
 }

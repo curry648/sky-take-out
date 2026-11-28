@@ -7,6 +7,8 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.util.List;
+
 @Mapper
 public interface ShoppingCartMapper {
     @Select("select id from shopping_cart where user_id = #{userId} "
@@ -24,4 +26,9 @@ public interface ShoppingCartMapper {
             + "values (#{userId}, #{dishId}, #{setmealId}, #{dishFlavor}, #{name}, #{image}, "
             + "#{number}, #{amount}, #{createTime})")
     void insert(ShoppingCart item);
+
+    @Select("select id, user_id, dish_id, setmeal_id, coalesce(dish_flavor, '') as dish_flavor, "
+            + "coalesce(name, '') as name, coalesce(image, '') as image, number, amount, create_time "
+            + "from shopping_cart where user_id = #{userId} order by create_time desc, id desc")
+    List<ShoppingCart> listByUserId(@Param("userId") Long userId);
 }
