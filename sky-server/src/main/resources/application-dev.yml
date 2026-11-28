@@ -24,7 +24,7 @@ sky:
     host: localhost
     port: 6379
     password:
-    database: 1
+    database: 3
   wechat:
     appid: wxb8e7332d0ea92c76
     secret: 8ba634c2eef9cf9d86e7b26cd3efdd21
