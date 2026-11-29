@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.AddressBookMapper">
+
+    <select id="list" parameterType="com.sky.entity.AddressBook" resultType="com.sky.entity.AddressBook">
+        select * from address_book
+        where user_id = #{userId}
+        <if test="phone != null">
+            and phone = #{phone}
+        </if>
+        <if test="isDefault != null">
+            and is_default = #{isDefault}
+        </if>
+    </select>
+
+    <update id="update" parameterType="com.sky.entity.AddressBook">
+        update address_book
+        set consignee = coalesce(#{consignee}, consignee),
+            sex = coalesce(#{sex}, sex),
+            phone = coalesce(#{phone}, phone),
+            province_code = coalesce(#{provinceCode}, province_code),
+            province_name = coalesce(#{provinceName}, province_name),
+            city_code = coalesce(#{cityCode}, city_code),
+            city_name = coalesce(#{cityName}, city_name),
+            district_code = coalesce(#{districtCode}, district_code),
+            district_name = coalesce(#{districtName}, district_name),
+            detail = coalesce(#{detail}, detail),
+            label = coalesce(#{label}, label)
+        where id = #{id} and user_id = #{userId}
+    </update>
+
+</mapper>
