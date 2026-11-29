@@ -16,6 +16,9 @@ public interface UserMapper {
     @Select("select * from user where openid = #{openid}")
     User getByOpenid(String openid);
 
+    @Select("select * from `user` where id = #{userId}")
+    User getById(@Param("userId") Long userId);
+
     @Select("select id from `user` where id = #{userId} for update")
     Long lockById(@Param("userId") Long userId);
 
