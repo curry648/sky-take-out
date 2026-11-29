@@ -32,34 +32,20 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     @Override
     @Transactional
     public void addShoppingCart(ShoppingCartDTO shoppingCartDTO) {
-        Long dishId = shoppingCartDTO.getDishId();
-        Long setmealId = shoppingCartDTO.getSetmealId();
-        if ((dishId == null) == (setmealId == null)) {
-            throw new ShoppingCartBusinessException("请选择一个菜品或套餐");
-        }
-
-        Long userId = BaseContext.getCurrentId();
+        ShoppingCart item = buildCartItem(shoppingCartDTO);
         // 即使购物车为空，也能锁住用户行，让同一用户的加购依次执行。
-        if (userId == null || userMapper.lockById(userId) == null) {
+        if (userMapper.lockById(item.getUserId()) == null) {
             throw new ShoppingCartBusinessException(MessageConstant.USER_NOT_LOGIN);
         }
 
-        String dishFlavor = shoppingCartDTO.getDishFlavor();
-        ShoppingCart item = ShoppingCart.builder()
-                .userId(userId)
-                .dishId(dishId)
-                .setmealId(setmealId)
-                .dishFlavor(dishId != null && StringUtils.hasText(dishFlavor) ? dishFlavor : null)
-                .build();
-
-        Long itemId = shoppingCartMapper.findMatchingId(item);
-        if (itemId != null) {
-            shoppingCartMapper.incrementNumber(itemId);
+        ShoppingCart matchingItem = shoppingCartMapper.findMatchingItem(item);
+        if (matchingItem != null) {
+            shoppingCartMapper.incrementNumber(matchingItem.getId());
             return;
         }
 
-        if (dishId != null) {
-            DishVO dish = dishMapper.getById(dishId);
+        if (item.getDishId() != null) {
+            DishVO dish = dishMapper.getById(item.getDishId());
             if (dish == null) {
                 throw new ShoppingCartBusinessException(MessageConstant.DISH_NOT_FOUND);
             }
@@ -67,7 +53,7 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
             item.setImage(dish.getImage());
             item.setAmount(dish.getPrice());
         } else {
-            Setmeal setmeal = setmealMapper.getById(setmealId);
+            Setmeal setmeal = setmealMapper.getById(item.getSetmealId());
             if (setmeal == null) {
                 throw new ShoppingCartBusinessException("套餐不存在");
             }
@@ -89,5 +75,45 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         }
 
         return shoppingCartMapper.listByUserId(userId);
+    }
+
+    @Override
+    public void cleanShoppingCart() {
+        shoppingCartMapper.deletebyuserId(BaseContext.getCurrentId());
+    }
+
+    @Override
+    public void sub(ShoppingCartDTO shoppingCartDTO) {
+        ShoppingCart item = shoppingCartMapper.findMatchingItem(buildCartItem(shoppingCartDTO));
+        if (item == null) {
+            return;
+        }
+
+        if (item.getNumber() > 1) {
+            shoppingCartMapper.decrementNumber(item.getId());
+        } else {
+            shoppingCartMapper.deleteById(item.getId());
+        }
+    }
+
+    private ShoppingCart buildCartItem(ShoppingCartDTO shoppingCartDTO) {
+        Long dishId = shoppingCartDTO.getDishId();
+        Long setmealId = shoppingCartDTO.getSetmealId();
+        if ((dishId == null) == (setmealId == null)) {
+            throw new ShoppingCartBusinessException("请选择一个菜品或套餐");
+        }
+
+        Long userId = BaseContext.getCurrentId();
+        if (userId == null) {
+            throw new ShoppingCartBusinessException(MessageConstant.USER_NOT_LOGIN);
+        }
+
+        String dishFlavor = shoppingCartDTO.getDishFlavor();
+        return ShoppingCart.builder()
+                .userId(userId)
+                .dishId(dishId)
+                .setmealId(setmealId)
+                .dishFlavor(dishId != null && StringUtils.hasText(dishFlavor) ? dishFlavor : null)
+                .build();
     }
 }
