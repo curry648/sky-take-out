@@ -14,6 +14,7 @@ import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.*;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
+import com.sky.service.OrderPaymentCompletionService;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
@@ -57,6 +58,8 @@ public class OrderServiceImpl implements OrderService {
     private AddressBookMapper addressBookMapper;
     @Autowired
     private WeChatPayUtil weChatPayUtil;
+    @Autowired
+    private OrderPaymentCompletionService paymentCompletionService;
 
     /**
      * 用户下单
@@ -150,11 +153,11 @@ public class OrderServiceImpl implements OrderService {
      *
      * @param outTradeNo
      */
+    @Override
     public void paySuccess(String outTradeNo) {
         Orders order = orderMapper.getByNumber(outTradeNo);
         if (order != null) {
-            // 只允许待付款订单进入待接单，避免迟到或重复的通知覆盖订单状态。
-            orderMapper.markPaid(order.getId(), order.getUserId(), LocalDateTime.now());
+            paymentCompletionService.markPaid(order);
         }
     }
 

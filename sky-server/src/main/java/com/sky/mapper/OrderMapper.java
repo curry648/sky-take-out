@@ -65,9 +65,16 @@ public interface OrderMapper {
             + "WHERE status = #{pendingStatus} "
             + "AND pay_status = #{unpaidStatus} "
             + "AND order_time < #{deadline}")
-    int cancelTimedOutOrders(@Param("pendingStatus") Integer pendingStatus,
+    void cancelTimedOutOrders(@Param("pendingStatus") Integer pendingStatus,
                              @Param("unpaidStatus") Integer unpaidStatus,
                              @Param("cancelledStatus") Integer cancelledStatus,
                              @Param("deadline") LocalDateTime deadline,
                              @Param("cancelTime") LocalDateTime cancelTime);
+
+    @Update("UPDATE orders "
+            + "SET status = #{completedStatus}, delivery_time = #{deliveryTime} "
+            + "WHERE status = #{inProgressStatus}")
+    void completeDeliveringOrders(@Param("inProgressStatus") Integer inProgressStatus,
+                                 @Param("completedStatus") Integer completedStatus,
+                                 @Param("deliveryTime") LocalDateTime deliveryTime);
 }

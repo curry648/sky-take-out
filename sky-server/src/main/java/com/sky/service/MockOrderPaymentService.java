@@ -10,13 +10,12 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
-import java.time.LocalDateTime;
-
 @Service
 @Profile("dev & mock-payment")
 @RequiredArgsConstructor
 public class MockOrderPaymentService {
     private final OrderMapper orderMapper;
+    private final OrderPaymentCompletionService paymentCompletionService;
 
     public void pay(String orderNumber) {
         Long userId = BaseContext.getCurrentId();
@@ -31,7 +30,7 @@ public class MockOrderPaymentService {
         if (Orders.PAID.equals(order.getPayStatus())) {
             return;
         }
-        if (orderMapper.markPaid(order.getId(), userId, LocalDateTime.now()) == 1) {
+        if (paymentCompletionService.markPaid(order)) {
             return;
         }
 
