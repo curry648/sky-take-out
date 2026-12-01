@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.mapper.ShoppingCartMapper">
+
+    <insert id="insertBatch">
+        insert into shopping_cart
+        (user_id, dish_id, setmeal_id, dish_flavor, name, image, number, amount, create_time)
+        values
+        <foreach collection="shoppingCartList" item="cart" separator=",">
+            (#{cart.userId}, #{cart.dishId}, #{cart.setmealId}, #{cart.dishFlavor},
+             #{cart.name}, #{cart.image}, #{cart.number}, #{cart.amount}, #{cart.createTime})
+        </foreach>
+    </insert>
+
+</mapper>
