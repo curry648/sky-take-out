@@ -55,4 +55,6 @@ public interface OrderMapper {
     Page<Orders> pageQuery(OrdersPageQueryDTO ordersPageQueryDTO);
 
     Integer countStatus(Integer toBeConfirmed);
+
+    void cancle(Orders orders);
 }
