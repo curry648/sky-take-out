@@ -40,4 +40,6 @@ public interface OrderService {
     void repetition(Long id);
 
     PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO);
+
+    OrderStatisticsVO statistics();
 }

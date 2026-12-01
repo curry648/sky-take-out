@@ -50,4 +50,6 @@ public interface OrderMapper {
     Orders lockByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 
     Page<Orders> pageQuery(OrdersPageQueryDTO ordersPageQueryDTO);
+
+    Integer countStatus(Integer toBeConfirmed);
 }
