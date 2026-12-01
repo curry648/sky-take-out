@@ -74,5 +74,27 @@ public class OrderController {
         OrderVO orderVO = orderService.details(id);
         return Result.success(orderVO);
     }
-
+    /**
+     * 登录用户取消自己的订单。订单已取消时，重复请求也会返回成功。
+     *
+     * @param id 订单主键
+     */
+    @PutMapping("/cancel/{id}")
+    @ApiOperation("取消订单")
+    public Result<Void> cancel(@PathVariable("id") Long id) {
+        orderService.userCancelById(id);
+        return Result.success();
+    }
+    /**
+     * 再来一单
+     *
+     * @param id
+     * @return
+     */
+    @PostMapping("/repetition/{id}")
+    @ApiOperation("再来一单")
+    public Result repetition(@PathVariable Long id) {
+        orderService.repetition(id);
+        return Result.success();
+    }
 }

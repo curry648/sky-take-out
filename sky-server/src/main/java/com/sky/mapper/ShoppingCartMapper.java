@@ -36,4 +36,6 @@ public interface ShoppingCartMapper {
 
     @Delete("delete from shopping_cart where id = #{id}")
     void deleteById(@Param("id") Long id);
+
+    void insertBatch(@Param("shoppingCartList") List<ShoppingCart> shoppingCartList);
 }

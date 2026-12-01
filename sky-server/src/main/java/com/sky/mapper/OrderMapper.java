@@ -33,14 +33,21 @@ public interface OrderMapper {
      */
     void update(Orders orders);
 
+    // 仅更新待付款且未支付的订单，避免支付回调覆盖已取消订单的状态。
     @Update("update orders set status = 2, pay_status = 1, checkout_time = #{checkoutTime} "
             + "where id = #{id} and user_id = #{userId} and status = 1 and pay_status = 0")
-    int markMockPaid(@Param("id") Long id,
-                     @Param("userId") Long userId,
-                     @Param("checkoutTime") LocalDateTime checkoutTime);
+    int markPaid(@Param("id") Long id,
+                 @Param("userId") Long userId,
+                 @Param("checkoutTime") LocalDateTime checkoutTime);
 
     Page<Orders> pageHistoryOrders(@Param("userId") Long userId, @Param("status") Integer status);
 
     @Select("select * from orders where id=#{id}")
     Orders getbyId(Long id);
+
+    // 查询当前用户的订单，并锁定该行直到取消事务结束。
+    @Select("select * from orders where id = #{id} and user_id = #{userId} for update")
+    Orders lockByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
+
+    Page<Orders> pageQuery(OrdersPageQueryDTO ordersPageQueryDTO);
 }

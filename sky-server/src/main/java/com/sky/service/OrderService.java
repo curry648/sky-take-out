@@ -29,4 +29,15 @@ public interface OrderService {
     PageResult historyOrders(int page, int pageSize, Integer status);
 
     OrderVO details(Long id);
+
+    /**
+     * 自助取消待付款或待接单的订单。待接单订单通过更新本地支付状态模拟退款。
+     *
+     * @param id 订单主键
+     */
+    void userCancelById(Long id);
+
+    void repetition(Long id);
+
+    PageResult conditionSearch(OrdersPageQueryDTO ordersPageQueryDTO);
 }

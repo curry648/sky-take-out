@@ -31,7 +31,7 @@ public class MockOrderPaymentService {
         if (Orders.PAID.equals(order.getPayStatus())) {
             return;
         }
-        if (orderMapper.markMockPaid(order.getId(), userId, LocalDateTime.now()) == 1) {
+        if (orderMapper.markPaid(order.getId(), userId, LocalDateTime.now()) == 1) {
             return;
         }
 
