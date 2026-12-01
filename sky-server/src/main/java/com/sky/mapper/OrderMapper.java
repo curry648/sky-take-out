@@ -33,6 +33,9 @@ public interface OrderMapper {
      */
     void update(Orders orders);
 
+    @Update("update orders set status = 3 where id = #{id} and status = 2")
+    int confirmOrder(@Param("id") Long id);
+
     // 仅更新待付款且未支付的订单，避免支付回调覆盖已取消订单的状态。
     @Update("update orders set status = 2, pay_status = 1, checkout_time = #{checkoutTime} "
             + "where id = #{id} and user_id = #{userId} and status = 1 and pay_status = 0")

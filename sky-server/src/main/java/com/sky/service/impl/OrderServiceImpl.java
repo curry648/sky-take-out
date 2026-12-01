@@ -283,6 +283,17 @@ public class OrderServiceImpl implements OrderService {
         return orderStatisticsVO;
     }
 
+    @Override
+    public void confirm(OrdersConfirmDTO ordersConfirmDTO) {
+        Long id = ordersConfirmDTO.getId();
+        if (id == null || id <= 0) {
+            throw new OrderBusinessException("订单 ID 必须为正整数");
+        }
+        if (orderMapper.confirmOrder(id) == 0) {
+            throw new OrderBusinessException("订单不存在或当前状态不可接单");
+        }
+    }
+
     private List<OrderVO> getOrderVOList(Page<Orders> page) {
         // 需要返回订单菜品信息，自定义OrderVO响应结果
         List<OrderVO> orderVOList = new ArrayList<>();
