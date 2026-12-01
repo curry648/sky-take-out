@@ -35,10 +35,18 @@ public class AdminOrderWebSocketHandler extends TextWebSocketHandler {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onOrderPaid(OrderPaidEvent event) {
+        broadcast(1, event.getOrderId(), "订单已支付");
+    }
+
+    public void sendOrderReminder(Long orderId) {
+        broadcast(2, orderId, "订单 " + orderId + " 的顾客正在催单，请及时处理。");
+    }
+
+    private void broadcast(int type, Long orderId, String content) {
         JSONObject payload = new JSONObject();
-        payload.put("type", 1);
-        payload.put("orderId", event.getOrderId());
-        payload.put("content", "订单已支付");
+        payload.put("type", type);
+        payload.put("orderId", orderId);
+        payload.put("content", content);
 
         TextMessage message = new TextMessage(payload.toJSONString());
         for (WebSocketSession session : sessions.values()) {
@@ -51,7 +59,7 @@ public class AdminOrderWebSocketHandler extends TextWebSocketHandler {
                 session.sendMessage(message);
             } catch (IOException | RuntimeException ex) {
                 sessions.remove(session.getId(), session);
-                log.warn("来单提醒发送失败，sessionId={}", session.getId(), ex);
+                log.warn("订单通知发送失败，type={}，orderId={}，sessionId={}", type, orderId, session.getId(), ex);
                 try {
                     session.close(CloseStatus.SERVER_ERROR);
                 } catch (IOException closeError) {

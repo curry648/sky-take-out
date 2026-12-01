@@ -26,6 +26,8 @@ public interface OrderService {
      */
     void paySuccess(String outTradeNo);
 
+    void remindOrder(Long id);
+
     PageResult historyOrders(int page, int pageSize, Integer status);
 
     OrderVO details(Long id);

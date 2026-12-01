@@ -55,6 +55,13 @@ public class OrderController {
         return Result.success(orderPaymentVO);
     }
 
+    @GetMapping("/reminder/{id}")
+    @ApiOperation("用户催单")
+    public Result<Void> reminder(@PathVariable("id") Long id) {
+        orderService.remindOrder(id);
+        return Result.success();
+    }
+
     @GetMapping("/historyOrders")
     @ApiOperation("历史订单查询")
     public Result<PageResult> historyOrders(@RequestParam("page") int page,

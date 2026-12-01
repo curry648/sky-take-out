@@ -16,6 +16,7 @@ import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.OrderPaymentCompletionService;
 import com.sky.service.OrderService;
+import com.sky.websocket.AdminOrderWebSocketHandler;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
@@ -60,6 +61,8 @@ public class OrderServiceImpl implements OrderService {
     private WeChatPayUtil weChatPayUtil;
     @Autowired
     private OrderPaymentCompletionService paymentCompletionService;
+    @Autowired
+    private AdminOrderWebSocketHandler orderNotifications;
 
     /**
      * 用户下单
@@ -159,6 +162,22 @@ public class OrderServiceImpl implements OrderService {
         if (order != null) {
             paymentCompletionService.markPaid(order);
         }
+    }
+
+    @Override
+    public void remindOrder(Long id) {
+        Long userId = BaseContext.getCurrentId();
+        if (userId == null) {
+            throw new OrderBusinessException(MessageConstant.USER_NOT_LOGIN);
+        }
+        Orders order = orderMapper.getbyId(id);
+        if (order == null || !userId.equals(order.getUserId())) {
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+        if (!Orders.TO_BE_CONFIRMED.equals(order.getStatus())) {
+            throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
+        }
+        orderNotifications.sendOrderReminder(order.getId());
     }
 
     @Override
