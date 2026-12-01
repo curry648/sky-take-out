@@ -56,5 +56,18 @@ public interface OrderMapper {
 
     Integer countStatus(Integer toBeConfirmed);
 
-    void cancle(Orders orders);
+
+
+    @Update("UPDATE orders "
+            + "SET status = #{cancelledStatus}, "
+            + "cancel_time = #{cancelTime}, "
+            + "cancel_reason = '支付超时自动取消' "
+            + "WHERE status = #{pendingStatus} "
+            + "AND pay_status = #{unpaidStatus} "
+            + "AND order_time < #{deadline}")
+    int cancelTimedOutOrders(@Param("pendingStatus") Integer pendingStatus,
+                             @Param("unpaidStatus") Integer unpaidStatus,
+                             @Param("cancelledStatus") Integer cancelledStatus,
+                             @Param("deadline") LocalDateTime deadline,
+                             @Param("cancelTime") LocalDateTime cancelTime);
 }
